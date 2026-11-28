@@ -10,8 +10,8 @@ This is a **living document**. See [Updating this document](#updating-this-docum
 1. **Never implement before the plan is approved.** Write a plan, show it to the
    user, and wait until they explicitly approve it. If the plan changes, show the
    new version and wait for approval again.
-2. **Never commit** (or push, amend, rebase, stash) unless the user explicitly
-   says to.
+2. **Never commit changes.** Do not run `git commit`, `git push`, `git amend`,
+   `git rebase`, `git stash`, or stage files. Leave all git commits to the user.
 3. **Always ask before creating a new module** (a new top-level feature folder
    under `lib/`). In the request, explain:
    - why an existing module can't own the change, and
@@ -51,7 +51,7 @@ flowchart TD
     H -- No --> X2[STOP: report failure and attempted fixes]
     G -- Pass --> J["Lint: fvm flutter analyze (must be clean)"]
     J --> K[Format changed files]
-    K --> L[Report to user. Do NOT commit unless told]
+    K --> L[Report to user. Never commit]
 ```
 
 ### Step details
@@ -84,7 +84,7 @@ flowchart TD
    or infos).
 8. **Format.** `fvm dart format <changed files>` (the formatter config lives in
    `analysis_options.yaml`: `page_width: 80`, `trailing_commas: preserve`).
-9. **Report** the summary. Don't commit unless the user says so.
+9. **Report** the summary. Never commit changes — leave git commits to the user.
 
 ---
 
@@ -96,7 +96,7 @@ The Flutter SDK is pinned with **FVM** (`.fvmrc` → Flutter `3.50.0`, Dart SDK
 | Purpose | Command |
 | --- | --- |
 | Install deps | `fvm flutter pub get` |
-| Code generation (drift, injectable, go_router) | `fvm dart run build_runner build --delete-conflicting-outputs` |
+| Code generation (drift, injectable, go_router) | `fvm dart run build_runner build` |
 | Run tests (all / scoped) | `fvm flutter test` / `fvm flutter test test/<module>` |
 | Lint | `fvm flutter analyze` |
 | Format | `fvm dart format <paths>` |
@@ -204,12 +204,6 @@ export 'data/data.dart';
 export 'domain/domain.dart';
 export 'presentation/presentation.dart';
 ```
-
-> [!WARNING]
-> `tracker` doesn't follow this yet: it uses `domain/use_case/` (singular), has
-> no `data/data.dart` barrel, and `tracker.dart` doesn't export `data`. New code
-> must follow the `routine` convention. Don't restructure `tracker` unless the
-> task asks for it (or the user approves it in a plan).
 
 ### Cross-module rules
 
@@ -458,7 +452,7 @@ Procedure (after approval):
 3. Run `fvm dart run drift_dev make-migrations`.
 4. Implement the migration step in `AppDatabase.migration` using the generated
    step-by-step helpers (keep the existing `beforeOpen` foreign-key pragma).
-5. Run `fvm dart run build_runner build --delete-conflicting-outputs`, then fill
+5. Run `fvm dart run build_runner build`, then fill
    in and run the generated migration tests in `test/common/database/`.
 
 > [!WARNING]
