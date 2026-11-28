@@ -105,12 +105,16 @@ final class DriftRoutineRepository with Loggable implements RoutineRepository {
   Future<AppResult<Routine>> getById(String id) async {
     try {
       maybeThrowException(this, Invocation.method(#getById, [id]));
-      final query = _db.select(_db.routineTable).join([
-        leftOuterJoin(
-          _db.scheduleTable,
-          _db.routineTable.id.equalsExp(_db.scheduleTable.routineId),
-        ),
-      ])..where(_db.routineTable.id.equals(id));
+      final query =
+          _db.select(_db.routineTable).join([
+            leftOuterJoin(
+              _db.scheduleTable,
+              _db.routineTable.id.equalsExp(_db.scheduleTable.routineId),
+            ),
+          ])..where(
+            _db.routineTable.id.equals(id) &
+                _db.scheduleTable.status.equalsValue(.active),
+          );
       logInfo('starts get routine by its id');
       final result = await query.getSingleOrNull();
       if (result == null) {

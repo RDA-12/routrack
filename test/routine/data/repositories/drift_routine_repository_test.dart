@@ -172,6 +172,18 @@ void main() {
                 ),
               );
         }
+        await database
+            .into(database.scheduleTable)
+            .insert(
+              ScheduleTableCompanion.insert(
+                id: 'inactive-id',
+                createdAt: DateTime.timestamp(),
+                updatedAt: DateTime.timestamp(),
+                routineId: '0',
+                recurrence: ['RRULE:FREQ=DAILY;BYDAY=MO'],
+                status: .inactive,
+              ),
+            );
       });
 
       test(
@@ -184,6 +196,30 @@ void main() {
           final actual = await repository.getById(expected.id);
 
           expect(actual, AppResult.success(expected));
+        },
+      );
+
+      test(
+        'returns success with active schedule '
+        'when inactive schedule also exists',
+        () async {
+          final actual = await repository.getById('0');
+
+          expect(
+            actual,
+            AppResult.success(
+              Routine(
+                id: '0',
+                name: 'routine 0',
+                activeSchedule: RoutineSchedule(
+                  id: '0',
+                  routineId: '0',
+                  recurrence: const ['RRULE:FREQ=DAILY;BYDAY=TU'],
+                  status: .active,
+                ),
+              ),
+            ),
+          );
         },
       );
 
