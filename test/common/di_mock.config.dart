@@ -17,11 +17,14 @@ import 'package:routrack/common/app_clock.dart' as _i81;
 import 'package:routrack/common/database/database.dart' as _i889;
 import 'package:routrack/common/uid_generator.dart' as _i181;
 import 'package:routrack/home/home.dart' as _i350;
+import 'package:routrack/progress/progress.dart' as _i427;
 import 'package:routrack/routine/routine.dart' as _i617;
 import 'package:routrack/tracker/tracker.dart' as _i614;
 import 'package:uuid/uuid.dart' as _i706;
 
 import '../home/presentation/bloc/home_bloc_mocks.dart' as _i772;
+import '../progress/domain/use_cases/progress_use_cases_mock.dart' as _i325;
+import '../progress/presentation/bloc/progress_bloc_mock.dart' as _i893;
 import '../routine/data/repositories/routine_repository_mocks.dart' as _i212;
 import '../routine/domain/use_cases/routine_use_cases_mock.dart' as _i170;
 import '../routine/presentation/bloc/routine_bloc_mock.dart' as _i477;
@@ -60,6 +63,14 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i477.MockRoutineMutationBloc(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i427.RoutineProgressBloc>(
+      () => _i893.MockRoutineProgressBloc(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i617.WatchRoutineSchedulesUseCase>(
+      () => _i170.MockWatchRoutineSchedulesUseCase(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i617.WatchRoutines>(
       () => _i170.MockWatchRoutines(),
       registerFor: {_test},
@@ -88,12 +99,20 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i982.MockWatchLatestRoutineTrackerUseCase(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i614.WatchRoutineTrackersUseCase>(
+      () => _i982.MockWatchRoutineTrackersUseCase(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i617.WatchRoutineByIdUseCase>(
       () => _i170.MockWatchRoutineByIdUseCase(),
       registerFor: {_test},
     );
     gh.lazySingleton<_i617.RoutinesBloc>(
       () => _i477.MockRoutinesBloc(),
+      registerFor: {_test},
+    );
+    gh.lazySingleton<_i427.WatchRoutineProgressUseCase>(
+      () => _i325.MockWatchRoutineProgressUseCase(),
       registerFor: {_test},
     );
     gh.lazySingleton<_i617.GetRoutineByIdUseCase>(

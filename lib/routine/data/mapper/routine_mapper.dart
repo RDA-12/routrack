@@ -52,6 +52,7 @@ extension ScheduleRoutineMapper on ScheduleTableData {
       routineId: routineId,
       recurrence: recurrence,
       status: status,
+      createdAt: createdAt,
     );
   }
 }

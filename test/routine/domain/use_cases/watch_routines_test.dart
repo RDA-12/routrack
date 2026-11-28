@@ -67,6 +67,7 @@ void main() {
         routineId: 'routineId',
         recurrence: const ['RRULE:FREQ=DAILY;BYDAY=FR'],
         status: .active,
+        createdAt: mockScheduleCreatedAt,
       );
       final expected = Routine(
         id: 'id',

@@ -17,3 +17,7 @@ class MockWatchRoutineByIdUseCase extends Mock
 
 @LazySingleton(env: [Environment.test], as: UpdateRoutineUseCase)
 class MockUpdateRoutineUseCase extends Mock implements UpdateRoutineUseCase;
+
+@LazySingleton(env: [Environment.test], as: WatchRoutineSchedulesUseCase)
+class MockWatchRoutineSchedulesUseCase extends Mock
+    implements WatchRoutineSchedulesUseCase;

@@ -1,5 +1,7 @@
 import 'package:routrack/routine/routine.dart';
 
+final mockScheduleCreatedAt = DateTime.utc(2026, 11);
+
 final mockRoutine = Routine(
   id: 'routine-id',
   name: 'routine-name',
@@ -8,6 +10,7 @@ final mockRoutine = Routine(
     routineId: 'routine-id',
     status: .active,
     recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO,TU'],
+    createdAt: mockScheduleCreatedAt,
   ),
 );
 
@@ -16,6 +19,7 @@ final mockSchedule = RoutineSchedule(
   routineId: mockRoutine.id,
   status: .active,
   recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO,TU'],
+  createdAt: mockScheduleCreatedAt,
 );
 
 final List<Routine> mockRoutines = List.generate(5, (index) {
@@ -27,6 +31,7 @@ final List<Routine> mockRoutines = List.generate(5, (index) {
       routineId: '$index',
       recurrence: mockSchedule.recurrence,
       status: .active,
+      createdAt: mockScheduleCreatedAt,
     ),
   );
 });

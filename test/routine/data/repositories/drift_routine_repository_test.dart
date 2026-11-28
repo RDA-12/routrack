@@ -62,6 +62,7 @@ void main() {
               routineId: uid,
               recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO,TU'],
               status: .active,
+              createdAt: now,
             ),
           ),
         );
@@ -117,6 +118,7 @@ void main() {
                   routineId: uid,
                   recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO,TU'],
                   status: .active,
+                  createdAt: now,
                 ),
               ),
             ]),
@@ -155,8 +157,8 @@ void main() {
                 RoutineTableCompanion.insert(
                   id: '$i',
                   name: 'routine $i',
-                  createdAt: DateTime.timestamp(),
-                  updatedAt: DateTime.timestamp(),
+                  createdAt: now,
+                  updatedAt: now,
                 ),
               );
           await database
@@ -164,8 +166,8 @@ void main() {
               .insert(
                 ScheduleTableCompanion.insert(
                   id: '$i',
-                  createdAt: DateTime.timestamp(),
-                  updatedAt: DateTime.timestamp(),
+                  createdAt: now,
+                  updatedAt: now,
                   routineId: returned.id,
                   recurrence: ['RRULE:FREQ=DAILY;BYDAY=TU'],
                   status: .active,
@@ -177,8 +179,8 @@ void main() {
             .insert(
               ScheduleTableCompanion.insert(
                 id: 'inactive-id',
-                createdAt: DateTime.timestamp(),
-                updatedAt: DateTime.timestamp(),
+                createdAt: now,
+                updatedAt: now,
                 routineId: '0',
                 recurrence: ['RRULE:FREQ=DAILY;BYDAY=MO'],
                 status: .inactive,
@@ -216,6 +218,7 @@ void main() {
                   routineId: '0',
                   recurrence: const ['RRULE:FREQ=DAILY;BYDAY=TU'],
                   status: .active,
+                  createdAt: now,
                 ),
               ),
             ),
@@ -261,8 +264,8 @@ void main() {
                 RoutineTableCompanion.insert(
                   id: '$i',
                   name: 'routine $i',
-                  createdAt: DateTime.timestamp(),
-                  updatedAt: DateTime.timestamp(),
+                  createdAt: now,
+                  updatedAt: now,
                 ),
               );
           await database
@@ -270,8 +273,8 @@ void main() {
               .insert(
                 ScheduleTableCompanion.insert(
                   id: '$i',
-                  createdAt: DateTime.timestamp(),
-                  updatedAt: DateTime.timestamp(),
+                  createdAt: now,
+                  updatedAt: now,
                   routineId: returned.id,
                   recurrence: ['RRULE:FREQ=DAILY;BYDAY=TU'],
                   status: .active,
@@ -283,8 +286,8 @@ void main() {
             .insert(
               ScheduleTableCompanion.insert(
                 id: 'inactive-id',
-                createdAt: DateTime.timestamp(),
-                updatedAt: DateTime.timestamp(),
+                createdAt: now,
+                updatedAt: now,
                 routineId: searchedId,
                 recurrence: ['RRULE:FREQ=DAILY;BYDAY=TU'],
                 status: .inactive,
@@ -307,6 +310,7 @@ void main() {
                   routineId: searchedId,
                   recurrence: const ['RRULE:FREQ=DAILY;BYDAY=TU'],
                   status: .active,
+                  createdAt: now,
                 ),
               ),
             ),
@@ -396,6 +400,7 @@ void main() {
                 routineId: routineId,
                 recurrence: initialRecurrence,
                 status: .active,
+                createdAt: initialTime,
               ),
             ),
           ),
@@ -440,6 +445,7 @@ void main() {
                 routineId: routineId,
                 recurrence: newRecurrence,
                 status: .active,
+                createdAt: now,
               ),
             ),
           ),
@@ -490,6 +496,7 @@ void main() {
                 routineId: routineId,
                 recurrence: newRecurrence,
                 status: .active,
+                createdAt: now,
               ),
             ),
           ),
@@ -524,6 +531,127 @@ void main() {
         final result = await repository.update(updateParams);
 
         result.expectFailedWith(UnexpectedException(exception: e));
+      });
+    });
+
+    group('watchSchedulesByRoutineId', () {
+      const routineId = 'routine-schedules-0';
+      const otherRoutineId = 'routine-schedules-1';
+      final t1 = DateTime.utc(2026, 11);
+      final t2 = DateTime.utc(2026, 11, 10);
+
+      setUp(() async {
+        await database
+            .into(database.routineTable)
+            .insert(
+              RoutineTableCompanion.insert(
+                id: routineId,
+                name: 'routine schedules',
+                createdAt: t1,
+                updatedAt: t1,
+              ),
+            );
+        await database
+            .into(database.routineTable)
+            .insert(
+              RoutineTableCompanion.insert(
+                id: otherRoutineId,
+                name: 'other routine',
+                createdAt: t1,
+                updatedAt: t1,
+              ),
+            );
+        await database
+            .into(database.scheduleTable)
+            .insert(
+              ScheduleTableCompanion.insert(
+                id: 'sched-new',
+                routineId: routineId,
+                recurrence: ['RRULE:FREQ=DAILY;BYDAY=MO,TU,WE'],
+                status: .active,
+                createdAt: t2,
+                updatedAt: t2,
+              ),
+            );
+        await database
+            .into(database.scheduleTable)
+            .insert(
+              ScheduleTableCompanion.insert(
+                id: 'sched-old',
+                routineId: routineId,
+                recurrence: ['RRULE:FREQ=DAILY;BYDAY=MO,WE'],
+                status: .inactive,
+                createdAt: t1,
+                updatedAt: t2,
+              ),
+            );
+        await database
+            .into(database.scheduleTable)
+            .insert(
+              ScheduleTableCompanion.insert(
+                id: 'sched-other',
+                routineId: otherRoutineId,
+                recurrence: ['RRULE:FREQ=DAILY;BYDAY=FR'],
+                status: .active,
+                createdAt: t1,
+                updatedAt: t1,
+              ),
+            );
+      });
+
+      test('emits active and inactive schedules ordered by createdAt', () {
+        final stream = repository.watchSchedulesByRoutineId(routineId);
+
+        expect(
+          stream,
+          emitsInOrder([
+            AppResult.success([
+              RoutineSchedule(
+                id: 'sched-old',
+                routineId: routineId,
+                recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO,WE'],
+                status: .inactive,
+                createdAt: t1,
+              ),
+              RoutineSchedule(
+                id: 'sched-new',
+                routineId: routineId,
+                recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO,TU,WE'],
+                status: .active,
+                createdAt: t2,
+              ),
+            ]),
+          ]),
+        );
+      });
+
+      test('emits empty list when routine has no schedules', () {
+        final stream = repository.watchSchedulesByRoutineId('missing-routine');
+
+        expect(
+          stream,
+          emitsInOrder([
+            AppResult.success(const <RoutineSchedule>[]),
+          ]),
+        );
+      });
+
+      test('emits failed with UnexpectedException on exception', () {
+        final e = Exception();
+        whenCalling(
+          Invocation.method(#watchSchedulesByRoutineId, [routineId]),
+        ).on(repository).thenThrow(e);
+
+        final stream = repository.watchSchedulesByRoutineId(routineId);
+
+        expect(
+          stream,
+          emitsInOrder([
+            AppResult<List<RoutineSchedule>>.failed(
+              UnexpectedException(exception: e),
+            ),
+          ]),
+        );
       });
     });
   });

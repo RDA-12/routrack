@@ -26,6 +26,7 @@ void main() {
       routineId: mockRoutine.id,
       recurrence: const ['RRULE:FREQ=DAILY;BYDAY=WE,FR'],
       status: .active,
+      createdAt: mockScheduleCreatedAt,
     ),
   );
   late CreateRoutineUseCase createRoutineUseCase;
@@ -110,6 +111,7 @@ void main() {
                   routineId: 'routineId',
                   recurrence: const [],
                   status: .active,
+                  createdAt: DateTime.utc(0),
                 ),
               ),
               operation: .create,

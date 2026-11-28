@@ -1,65 +1,42 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:routrack/common/common.dart';
-import 'package:routrack/core/app_exception.dart';
+import 'package:routrack/core/core.dart';
+import 'package:routrack/progress/progress.dart';
 import 'package:routrack/routine/routine.dart';
 
 import '../../../common/di_mock.dart';
 import '../../../helper.dart';
-import '../../domain/entities/routine_mocks.dart';
+import '../../../progress/domain/entities/routine_progress_mocks.dart';
 
 void main() {
-  const saveParams = CreateRoutineParams(
-    name: 'updated-name',
-    days: {.mon, .fri},
-  );
-  final updatedRoutine = Routine(
-    id: mockRoutine.id,
-    name: saveParams.name,
-    activeSchedule: mockRoutine.activeSchedule,
-  );
-  late SingleRoutineBloc singleRoutineBloc;
-  late RoutineMutationBloc routineMutationBloc;
+  final routineId = mockRoutineProgress.routine.id;
+  late RoutineProgressBloc routineProgressBloc;
 
-  setUpAll(() {
-    registerFallbackValue(
-      RoutineMutationUpdateRequested(
-        routine: mockRoutine,
-        params: UpdateRoutineParams(
-          id: mockRoutine.id,
-          name: saveParams.name,
-          days: saveParams.days,
-        ),
-      ),
-    );
-    initializeMockDependencies();
-  });
+  setUpAll(initializeMockDependencies);
 
   setUp(() {
-    singleRoutineBloc = di<SingleRoutineBloc>();
-    routineMutationBloc = di<RoutineMutationBloc>();
+    routineProgressBloc = di<RoutineProgressBloc>();
     whenListen(
-      singleRoutineBloc,
-      Stream.value(SingleRoutineLoadSuccess(routine: mockRoutine)),
-      initialState: SingleRoutineLoadSuccess(routine: mockRoutine),
+      routineProgressBloc,
+      Stream.value(
+        RoutineProgressLoadSuccess(
+          progress: mockRoutineProgress,
+          displayedMonth: DateTime(2026, 11),
+        ),
+      ),
+      initialState: RoutineProgressLoadSuccess(
+        progress: mockRoutineProgress,
+        displayedMonth: DateTime(2026, 11),
+      ),
     );
-    when(singleRoutineBloc.close).thenAnswer((_) async {});
-    whenListen(
-      routineMutationBloc,
-      Stream.value(const RoutineMutationState()),
-      initialState: const RoutineMutationState(),
-    );
-    when(routineMutationBloc.close).thenAnswer((_) async {});
+    when(routineProgressBloc.close).thenAnswer((_) async {});
   });
 
   tearDown(() {
-    reset(singleRoutineBloc);
-    reset(routineMutationBloc);
+    reset(routineProgressBloc);
   });
 
   Future<void> pumpWidget(WidgetTester tester) {
@@ -67,9 +44,7 @@ void main() {
       routes: [
         GoRoute(
           path: '/',
-          builder: (_, _) => RoutineDetailPage(
-            id: mockRoutine.id,
-          ),
+          builder: (_, _) => RoutineDetailPage(id: routineId),
         ),
       ],
     );
@@ -77,235 +52,126 @@ void main() {
 
   group('RoutineDetailPage', () {
     group('Init', () {
-      testWidgets(
-        'add SingleRoutineSubscribeByIdRequested event once',
-        (tester) async {
-          await pumpWidget(tester);
+      testWidgets('adds RoutineProgressSubscribeRequested once', (
+        tester,
+      ) async {
+        await pumpWidget(tester);
 
-          verify(
-            () => singleRoutineBloc.add(
-              SingleRoutineSubscribeByIdRequested(mockRoutine.id),
-            ),
-          ).called(1);
-        },
-      );
+        verify(
+          () => routineProgressBloc.add(
+            RoutineProgressSubscribeRequested(routineId),
+          ),
+        ).called(1);
+      });
     });
 
     group('Render', () {
-      testWidgets('provides RoutineMutationBloc', (tester) async {
+      testWidgets('shows LoadingIndicator when state is initial', (
+        tester,
+      ) async {
+        whenListen(
+          routineProgressBloc,
+          Stream.value(const RoutineProgressInitial()),
+          initialState: const RoutineProgressInitial(),
+        );
+
         await pumpWidget(tester);
 
-        final finder = find.byType(BlocProvider<RoutineMutationBloc>);
-
-        expect(finder, findsOneWidget);
+        expect(find.byType(LoadingIndicator), findsOneWidget);
       });
 
-      testWidgets('use LoadingOverlay', (tester) async {
+      testWidgets('shows LoadingIndicator when state is loading', (
+        tester,
+      ) async {
+        whenListen(
+          routineProgressBloc,
+          Stream.value(const RoutineProgressLoadData()),
+          initialState: const RoutineProgressLoadData(),
+        );
+
         await pumpWidget(tester);
 
-        final finder = find.byType(LoadingOverlay);
-
-        expect(finder, findsOneWidget);
+        expect(find.byType(LoadingIndicator), findsOneWidget);
       });
 
-      testWidgets(
-        'shows LoadingIndicator when state is initial',
-        (tester) async {
-          whenListen(
-            singleRoutineBloc,
-            Stream.value(const SingleRoutineInitial()),
-            initialState: const SingleRoutineInitial(),
-          );
-          await pumpWidget(tester);
+      testWidgets('shows RoutineDetail when state is loaded', (tester) async {
+        await pumpWidget(tester);
 
-          final finder = find.byType(LoadingIndicator);
+        final finder = find.byType(RoutineDetail);
+        expect(finder, findsOneWidget);
+        final widget = tester.widget<RoutineDetail>(finder);
+        expect(widget.progress, mockRoutineProgress);
+        expect(widget.displayedMonth, DateTime(2026, 11));
+      });
 
-          expect(finder, findsOneWidget);
-        },
-      );
+      testWidgets('shows AppExceptionBox when state is failed', (tester) async {
+        whenListen(
+          routineProgressBloc,
+          Stream.value(
+            RoutineProgressLoadFailed(exception: AppException.test()),
+          ),
+          initialState: RoutineProgressLoadFailed(
+            exception: AppException.test(),
+          ),
+        );
 
-      testWidgets(
-        'shows LoadingIndicator when state is loading',
-        (tester) async {
-          whenListen(
-            singleRoutineBloc,
-            Stream.value(const SingleRoutineLoadData()),
-            initialState: const SingleRoutineLoadData(),
-          );
-          await pumpWidget(tester);
+        await pumpWidget(tester);
 
-          final finder = find.byType(LoadingIndicator);
-
-          expect(finder, findsOneWidget);
-        },
-      );
-
-      testWidgets(
-        'shows RoutineForm when state is loaded',
-        (tester) async {
-          await pumpWidget(tester);
-
-          final finder = find.byType(RoutineForm);
-          final widget = tester.widget<RoutineForm>(finder);
-
-          expect(finder, findsOneWidget);
-          expect(widget.initialRoutine, mockRoutine);
-        },
-      );
-
-      testWidgets(
-        'shows AppExceptionBox when state is failed',
-        (tester) async {
-          whenListen(
-            singleRoutineBloc,
-            Stream.value(
-              SingleRoutineLoadFailed(exception: AppException.test()),
-            ),
-            initialState: SingleRoutineLoadFailed(
-              exception: AppException.test(),
-            ),
-          );
-          await pumpWidget(tester);
-
-          final finder = find.byType(AppExceptionBox);
-          final widget = tester.widget<AppExceptionBox>(finder);
-
-          expect(finder, findsOneWidget);
-          expect(widget.title, 'Failed to load routine data');
-          expect(widget.exception, AppException.test());
-        },
-      );
-
-      testWidgets(
-        'shows LoadingIndicator when isUpdating state is true',
-        (tester) async {
-          final controller = StreamController<RoutineMutationState>.broadcast();
-          when(() => routineMutationBloc.stream)
-              .thenAnswer((_) => controller.stream);
-
-          await pumpWidget(tester);
-          final finder = find.descendant(
-            of: find.byType(LoadingOverlay),
-            matching: find.byType(LoadingIndicator),
-          );
-          expect(finder, findsNothing);
-
-          controller.add(const RoutineMutationState(isUpdating: true));
-          await tester.pump();
-
-          expect(finder, findsOneWidget);
-        },
-      );
-
-      testWidgets(
-        'shows correct result on LoadingOverlay when updated notice emitted',
-        (tester) async {
-          final controller = StreamController<RoutineMutationState>.broadcast();
-          when(() => routineMutationBloc.stream)
-              .thenAnswer((_) => controller.stream);
-
-          await pumpWidget(tester);
-          controller.add(const RoutineMutationState(isUpdating: true));
-          await tester.pump();
-          controller.add(
-            RoutineMutationState(
-              notice: UpdatedNoticeUI(
-                before: mockRoutine,
-                after: updatedRoutine,
-              ),
-            ),
-          );
-          await tester.pump();
-
-          final loadingOverlayResultFinder = find.descendant(
-            of: find.byType(LoadingOverlay),
-            matching: find.byType(LoadingOverlayResultWidget),
-          );
-          expect(loadingOverlayResultFinder, findsOneWidget);
-          final widget = tester.widget<LoadingOverlayResultWidget>(
-            loadingOverlayResultFinder,
-          );
-          expect(
-            widget.result,
-            LoadingOverlayResult(
-              title: 'Routine updated',
-              content:
-                  'Your "${updatedRoutine.name}" routine has been updated.',
-            ),
-          );
-        },
-      );
-
-      testWidgets(
-        'shows correct result on LoadingOverlay '
-        'when failed notice emitted after update failed',
-        (tester) async {
-          final controller = StreamController<RoutineMutationState>.broadcast();
-          when(() => routineMutationBloc.stream)
-              .thenAnswer((_) => controller.stream);
-
-          await pumpWidget(tester);
-          controller.add(const RoutineMutationState(isUpdating: true));
-          await tester.pump();
-          controller.add(
-            RoutineMutationState(
-              notice: FailedNoticeUI(
-                data: mockRoutine,
-                operation: .update,
-                exception: AppException.test(),
-              ),
-            ),
-          );
-          await tester.pump();
-
-          final loadingOverlayResultFinder = find.descendant(
-            of: find.byType(LoadingOverlay),
-            matching: find.byType(LoadingOverlayResultWidget),
-          );
-          expect(loadingOverlayResultFinder, findsOneWidget);
-          final widget = tester.widget<LoadingOverlayResultWidget>(
-            loadingOverlayResultFinder,
-          );
-          expect(
-            widget.result,
-            const LoadingOverlayResult(
-              title: 'Update routine failed',
-              content:
-                  'There is unexpected failure happened. '
-                  'We will take a look into that shortly. '
-                  'Please, try again later',
-            ),
-          );
-        },
-      );
+        final finder = find.byType(AppExceptionBox);
+        expect(finder, findsOneWidget);
+        final widget = tester.widget<AppExceptionBox>(finder);
+        expect(widget.title, 'Failed to load routine data');
+        expect(widget.exception, AppException.test());
+      });
     });
 
-    group('Side Effects', () {
-      testWidgets(
-        'add RoutineMutationUpdateRequested event with correct params '
-        'when onRoutineSaved called',
-        (tester) async {
-          await pumpWidget(tester);
+    group('Interactions', () {
+      testWidgets('dispatches RoutineProgressMonthChanged on month tap', (
+        tester,
+      ) async {
+        final multiMonthSchedule = RoutineSchedule(
+          id: 's1',
+          routineId: routineId,
+          recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO'],
+          status: .active,
+          createdAt: DateTime(2026, 9),
+        );
+        final progress = RoutineProgress.calculate(
+          routine: Routine(
+            id: routineId,
+            name: 'Routine',
+            activeSchedule: multiMonthSchedule,
+          ),
+          schedules: [multiMonthSchedule],
+          trackers: const [],
+          now: DateTime(2026, 11, 25),
+        );
+        final loadedState = RoutineProgressLoadSuccess(
+          progress: progress,
+          displayedMonth: DateTime(2026, 10),
+        );
+        whenListen(
+          routineProgressBloc,
+          Stream.value(loadedState),
+          initialState: loadedState,
+        );
 
-          final finder = find.byType(RoutineDetail);
-          expect(finder, findsOneWidget);
-          final widget = tester.widget<RoutineDetail>(finder);
-          widget.onRoutineSaved!(saveParams);
+        await pumpWidget(tester);
 
-          verify(
-            () => routineMutationBloc.add(
-              RoutineMutationUpdateRequested(
-                routine: mockRoutine,
-                params: UpdateRoutineParams(
-                  id: mockRoutine.id,
-                  name: saveParams.name,
-                  days: saveParams.days,
-                ),
-              ),
-            ),
-          ).called(1);
-        },
-      );
+        await tester.tap(find.byTooltip('Previous month'));
+        verify(
+          () => routineProgressBloc.add(
+            RoutineProgressMonthChanged(DateTime(2026, 9)),
+          ),
+        ).called(1);
+
+        await tester.tap(find.byTooltip('Next month'));
+        verify(
+          () => routineProgressBloc.add(
+            RoutineProgressMonthChanged(DateTime(2026, 11)),
+          ),
+        ).called(1);
+      });
     });
   });
 }

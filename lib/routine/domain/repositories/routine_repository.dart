@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:routrack/common/common.dart';
+import 'package:routrack/core/core.dart';
 import 'package:routrack/routine/domain/entities/entities.dart';
 
 /// Params for DB to create Routine
@@ -46,4 +47,10 @@ abstract interface class RoutineRepository extends Repository<Routine>
         WatchMixin<Routine>,
         GetByIdMixin<Routine>,
         WatchByIdMixin<Routine>,
-        UpdateMixin<UpdateRoutineDBParams, Routine>;
+        UpdateMixin<UpdateRoutineDBParams, Routine> {
+  /// Emits all [RoutineSchedule]s (active and inactive) for [routineId]
+  /// ordered by creation time ascending.
+  Stream<AppResult<List<RoutineSchedule>>> watchSchedulesByRoutineId(
+    String routineId,
+  );
+}

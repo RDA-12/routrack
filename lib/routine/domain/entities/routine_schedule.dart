@@ -10,6 +10,7 @@ class RoutineSchedule extends Equatable {
     required this.routineId,
     required this.recurrence,
     required this.status,
+    required this.createdAt,
   });
 
   /// ID of this schedule
@@ -23,6 +24,9 @@ class RoutineSchedule extends Equatable {
 
   /// List of recurrence rules based on RFC 5545
   final List<String> recurrence;
+
+  /// When this schedule became active
+  final DateTime createdAt;
 
   /// [RecurrenceRule] instance based on [recurrence]
   late final RecurrenceRule rrule = RecurrenceRule.fromString(
@@ -51,5 +55,5 @@ class RoutineSchedule extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, routineId, recurrence, status];
+  List<Object?> get props => [id, routineId, recurrence, status, createdAt];
 }

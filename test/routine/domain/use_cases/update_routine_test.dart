@@ -27,6 +27,7 @@ void main() {
       routineId: mockRoutine.id,
       recurrence: const ['RRULE:FREQ=DAILY;BYDAY=WE,FR'],
       status: .active,
+      createdAt: mockScheduleCreatedAt,
     ),
   );
 

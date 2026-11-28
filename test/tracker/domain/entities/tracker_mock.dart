@@ -34,6 +34,7 @@ final List<TrackableRoutineUI> mockTrackableRoutinesUI = List.generate(
         routineId: 'routine-$index',
         recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO'],
         status: .active,
+        createdAt: mockScheduleCreatedAt,
       ),
     );
     return TrackableRoutineUI(

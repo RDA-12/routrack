@@ -19,6 +19,11 @@ import 'package:routrack/common/database/app_database.dart' as _i430;
 import 'package:routrack/common/external_module.dart' as _i735;
 import 'package:routrack/common/uid_generator.dart' as _i181;
 import 'package:routrack/home/presentation/bloc/home_bloc.dart' as _i797;
+import 'package:routrack/progress/domain/domain.dart' as _i468;
+import 'package:routrack/progress/domain/use_cases/watch_routine_progress.dart'
+    as _i1039;
+import 'package:routrack/progress/presentation/bloc/routine_progress_bloc.dart'
+    as _i645;
 import 'package:routrack/routine/data/repositories/drift_routine_repository.dart'
     as _i85;
 import 'package:routrack/routine/domain/domain.dart' as _i547;
@@ -30,6 +35,8 @@ import 'package:routrack/routine/domain/use_cases/get_routine_by_id.dart'
 import 'package:routrack/routine/domain/use_cases/update_routine.dart' as _i32;
 import 'package:routrack/routine/domain/use_cases/watch_routine_by_id.dart'
     as _i876;
+import 'package:routrack/routine/domain/use_cases/watch_routine_schedules.dart'
+    as _i1033;
 import 'package:routrack/routine/domain/use_cases/watch_routines.dart'
     as _i1065;
 import 'package:routrack/routine/presentation/bloc/routine_mutation_bloc.dart'
@@ -47,6 +54,8 @@ import 'package:routrack/tracker/domain/use_cases/track_routine.dart' as _i221;
 import 'package:routrack/tracker/domain/use_cases/untrack_routine.dart' as _i82;
 import 'package:routrack/tracker/domain/use_cases/watch_latest_routine_tracker.dart'
     as _i35;
+import 'package:routrack/tracker/domain/use_cases/watch_routine_trackers.dart'
+    as _i805;
 import 'package:routrack/tracker/presentation/bloc/routine_tracker_bloc.dart'
     as _i1068;
 import 'package:routrack/tracker/tracker.dart' as _i614;
@@ -111,6 +120,12 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i805.WatchRoutineTrackersUseCase>(
+      () => _i805.WatchRoutineTrackersUseCase(
+        trackerRepository: gh<_i227.TrackerRepository>(),
+      ),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i844.CreateRoutineUseCase>(
       () => _i844.CreateRoutineUseCase(
         routineRepository: gh<_i541.RoutineRepository>(),
@@ -125,6 +140,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.lazySingleton<_i876.WatchRoutineByIdUseCase>(
       () => _i876.WatchRoutineByIdUseCase(
+        routineRepository: gh<_i541.RoutineRepository>(),
+      ),
+      registerFor: {_prod},
+    );
+    gh.lazySingleton<_i1033.WatchRoutineSchedulesUseCase>(
+      () => _i1033.WatchRoutineSchedulesUseCase(
         routineRepository: gh<_i541.RoutineRepository>(),
       ),
       registerFor: {_prod},
@@ -156,6 +177,15 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i1039.WatchRoutineProgressUseCase>(
+      () => _i1039.WatchRoutineProgressUseCase(
+        watchRoutineByIdUseCase: gh<_i547.WatchRoutineByIdUseCase>(),
+        watchRoutineSchedulesUseCase: gh<_i547.WatchRoutineSchedulesUseCase>(),
+        watchRoutineTrackersUseCase: gh<_i614.WatchRoutineTrackersUseCase>(),
+        clock: gh<_i336.AppClock>(),
+      ),
+      registerFor: {_prod},
+    );
     gh.factory<_i862.SingleRoutineBloc>(
       () => _i862.SingleRoutineBloc(
         watchRoutineByIdUseCase: gh<_i617.WatchRoutineByIdUseCase>(),
@@ -164,6 +194,12 @@ extension GetItInjectableX on _i174.GetIt {
     );
     gh.factory<_i215.RoutinesBloc>(
       () => _i215.RoutinesBloc(watchRoutines: gh<_i547.WatchRoutines>()),
+      registerFor: {_prod},
+    );
+    gh.factory<_i645.RoutineProgressBloc>(
+      () => _i645.RoutineProgressBloc(
+        watchRoutineProgressUseCase: gh<_i468.WatchRoutineProgressUseCase>(),
+      ),
       registerFor: {_prod},
     );
     gh.factory<_i797.HomeBloc>(

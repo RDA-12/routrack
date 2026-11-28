@@ -4,42 +4,56 @@ import 'package:routrack/routine/routine.dart';
 
 void main() {
   group('RoutineSchedule', () {
-    test('equals on id, routineId, recurrence, status', () {
+    test('equals on id, routineId, recurrence, status, createdAt', () {
+      final createdAt = DateTime.utc(2026, 11);
       final test = RoutineSchedule(
         id: 'id',
         routineId: 'routineId',
         recurrence: const [],
         status: .active,
+        createdAt: createdAt,
       );
       final i1 = RoutineSchedule(
         id: 'id',
         routineId: 'routineId',
         recurrence: const [],
         status: .active,
+        createdAt: createdAt,
       );
       final i2 = RoutineSchedule(
         id: 'id-2',
         routineId: 'routineId',
         recurrence: const [],
         status: .active,
+        createdAt: createdAt,
       );
       final i3 = RoutineSchedule(
         id: 'id',
         routineId: 'routineId-2',
         recurrence: const [],
         status: .active,
+        createdAt: createdAt,
       );
       final i4 = RoutineSchedule(
         id: 'id',
         routineId: 'routineId',
         recurrence: const ['RRULE:FREQ=DAILY'],
         status: .active,
+        createdAt: createdAt,
       );
       final i5 = RoutineSchedule(
         id: 'id',
         routineId: 'routineId',
         recurrence: const [],
         status: .inactive,
+        createdAt: createdAt,
+      );
+      final i6 = RoutineSchedule(
+        id: 'id',
+        routineId: 'routineId',
+        recurrence: const [],
+        status: .active,
+        createdAt: DateTime.utc(2026, 11, 2),
       );
 
       expect(test, equals(i1));
@@ -47,6 +61,7 @@ void main() {
       expect(test, isNot(equals(i3)));
       expect(test, isNot(equals(i4)));
       expect(test, isNot(equals(i5)));
+      expect(test, isNot(equals(i6)));
     });
 
     group('includes', () {
@@ -55,6 +70,7 @@ void main() {
         routineId: 'routineId',
         recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO'],
         status: .active,
+        createdAt: DateTime.utc(2026, 11),
       );
       test('returns false when provided date is within recurrence rules', () {
         var date = DateTime(2026, 11, 9);
@@ -82,6 +98,7 @@ void main() {
           routineId: 'routineId',
           recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO,TU,WE,TH'],
           status: .active,
+          createdAt: DateTime.utc(2026, 11),
         );
 
         expect(test.weekDays, <WeekDay>{.mon, .tue, .wed, .thu});

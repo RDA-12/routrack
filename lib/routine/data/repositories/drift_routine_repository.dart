@@ -251,4 +251,38 @@ final class DriftRoutineRepository with Loggable implements RoutineRepository {
       return AppResult.failed(UnexpectedException(exception: e));
     }
   }
+
+  @override
+  Stream<AppResult<List<RoutineSchedule>>> watchSchedulesByRoutineId(
+    String routineId,
+  ) {
+    final query = _db.select(_db.scheduleTable)
+      ..where((tbl) => tbl.routineId.equals(routineId))
+      ..orderBy([(tbl) => OrderingTerm.asc(tbl.createdAt)]);
+    logInfo('starts watching schedules for routine');
+    return query
+        .watch()
+        .map((rows) {
+          maybeThrowException(
+            this,
+            Invocation.method(#watchSchedulesByRoutineId, [routineId]),
+          );
+          final schedules = rows.map((row) => row.toDomain()).toList();
+          logInfo('emits schedules for routine');
+          return AppResult.success(schedules);
+        })
+        .onErrorReturnWith((error, stackTrace) {
+          logError(
+            'failed to watch schedules for routine',
+            error: error,
+            stackTrace: stackTrace,
+          );
+          if (error is Exception) {
+            return AppResult.failed(UnexpectedException(exception: error));
+          }
+          return AppResult.failed(
+            UnexpectedException(exception: Exception('$error')),
+          );
+        });
+  }
 }

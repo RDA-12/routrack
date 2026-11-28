@@ -61,6 +61,7 @@ class RoutineMutationBloc
                   routineId: 'routineId',
                   recurrence: const [],
                   status: .active,
+                  createdAt: DateTime.utc(0),
                 ),
               ),
               operation: .create,

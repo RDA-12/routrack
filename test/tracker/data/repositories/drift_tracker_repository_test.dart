@@ -261,5 +261,98 @@ void main() {
         );
       });
     });
+
+    group('watchByRoutineId', () {
+      const otherRoutineId = 'other-routine';
+      final day1 = DateTime.utc(2026, 11);
+      final day2 = DateTime.utc(2026, 11, 5);
+
+      setUp(() async {
+        await database
+            .into(database.routineTable)
+            .insert(
+              RoutineTableCompanion.insert(
+                id: otherRoutineId,
+                name: 'other routine',
+                createdAt: day1,
+                updatedAt: day1,
+              ),
+            );
+        await database
+            .into(database.trackerTable)
+            .insert(
+              TrackerTableCompanion.insert(
+                id: 't-2',
+                routineId: mockRoutine.id,
+                date: day2,
+                createdAt: day2,
+                updatedAt: day2,
+              ),
+            );
+        await database
+            .into(database.trackerTable)
+            .insert(
+              TrackerTableCompanion.insert(
+                id: 't-1',
+                routineId: mockRoutine.id,
+                date: day1,
+                createdAt: day1,
+                updatedAt: day1,
+              ),
+            );
+        await database
+            .into(database.trackerTable)
+            .insert(
+              TrackerTableCompanion.insert(
+                id: 't-other',
+                routineId: otherRoutineId,
+                date: day1,
+                createdAt: day1,
+                updatedAt: day1,
+              ),
+            );
+      });
+
+      test('emits all trackers for routine ordered by date ascending', () {
+        final stream = repository.watchByRoutineId(mockRoutine.id);
+
+        expect(
+          stream,
+          emitsInOrder([
+            AppResult.success([
+              Tracker(id: 't-1', routineId: mockRoutine.id, date: day1),
+              Tracker(id: 't-2', routineId: mockRoutine.id, date: day2),
+            ]),
+          ]),
+        );
+      });
+
+      test('emits empty list when routine has no trackers', () {
+        final stream = repository.watchByRoutineId('no-trackers');
+
+        expect(
+          stream,
+          emitsInOrder([
+            AppResult.success(const <Tracker>[]),
+          ]),
+        );
+      });
+
+      test('emits failed with UnexpectedException on exception', () {
+        final e = Exception();
+        whenCalling(
+          Invocation.method(#watchByRoutineId, [mockRoutine.id]),
+        ).on(repository).thenThrow(e);
+
+        final stream = repository.watchByRoutineId(mockRoutine.id);
+
+        expect(
+          stream,
+          emitsInOrder([
+            AppResult<List<Tracker>>.failed(UnexpectedException(exception: e)),
+          ]),
+        );
+      });
+    });
   });
 }

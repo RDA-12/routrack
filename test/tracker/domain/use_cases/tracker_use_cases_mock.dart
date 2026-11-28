@@ -11,3 +11,7 @@ class MockUntrackRoutineUseCase extends Mock implements UntrackRoutineUseCase;
 @LazySingleton(env: [Environment.test], as: WatchLatestRoutineTrackerUseCase)
 class MockWatchLatestRoutineTrackerUseCase extends Mock
     implements WatchLatestRoutineTrackerUseCase;
+
+@LazySingleton(env: [Environment.test], as: WatchRoutineTrackersUseCase)
+class MockWatchRoutineTrackersUseCase extends Mock
+    implements WatchRoutineTrackersUseCase;

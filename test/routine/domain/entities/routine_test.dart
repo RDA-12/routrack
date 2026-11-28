@@ -34,6 +34,7 @@ void main() {
           routineId: 'id',
           recurrence: const [],
           status: .active,
+          createdAt: mockScheduleCreatedAt,
         ),
       );
 
@@ -49,6 +50,7 @@ void main() {
         routineId: 'routineId',
         recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO'],
         status: .active,
+        createdAt: mockScheduleCreatedAt,
       );
       final routine = Routine(
         id: 'routineId',
@@ -81,6 +83,7 @@ void main() {
           routineId: 'routineId',
           recurrence: const ['RRULE:FREQ=DAILY;BYDAY=MO'],
           status: .active,
+          createdAt: mockScheduleCreatedAt,
         );
         final routine = Routine(
           id: 'routineId',

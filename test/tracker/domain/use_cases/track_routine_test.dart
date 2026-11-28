@@ -93,6 +93,7 @@ void main() {
           routineId: 'routineId',
           recurrence: const ['RRULE:FREQ=DAILY;BYDAY=SU'],
           status: .active,
+          createdAt: mockScheduleCreatedAt,
         ),
       );
       when(() => getRoutineByIdUseCase(params.routineId))

@@ -11,4 +11,7 @@ abstract interface class TrackerRepository extends Repository<Tracker>
         DeleteMixin<Tracker> {
   /// Emits list of latest [Tracker] from each routine
   Stream<AppResult<List<Tracker>>> watchLatestPerRoutine();
+
+  /// Emits all [Tracker]s for [routineId] ordered by date ascending.
+  Stream<AppResult<List<Tracker>>> watchByRoutineId(String routineId);
 }

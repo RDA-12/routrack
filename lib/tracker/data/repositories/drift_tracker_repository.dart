@@ -152,4 +152,37 @@ final class DriftTrackerRepository with Loggable implements TrackerRepository {
           );
         });
   }
+
+  @override
+  Stream<AppResult<List<Tracker>>> watchByRoutineId(String routineId) {
+    final query = _db.select(_db.trackerTable)
+      ..where((tbl) => tbl.routineId.equals(routineId))
+      ..orderBy([(tbl) => OrderingTerm.asc(tbl.date)]);
+
+    logInfo('start watching trackers for routine');
+    return query
+        .watch()
+        .map((rows) {
+          maybeThrowException(
+            this,
+            Invocation.method(#watchByRoutineId, [routineId]),
+          );
+          final trackers = rows.map((row) => row.toDomain()).toList();
+          logInfo('emits trackers for routine');
+          return AppResult.success(trackers);
+        })
+        .onErrorReturnWith((exception, st) {
+          logError(
+            'failed watching trackers for routine',
+            error: exception,
+            stackTrace: st,
+          );
+          if (exception is Exception) {
+            return AppResult.failed(UnexpectedException(exception: exception));
+          }
+          return AppResult.failed(
+            UnexpectedException(exception: Exception('$exception')),
+          );
+        });
+  }
 }
