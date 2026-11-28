@@ -145,11 +145,11 @@ each module.
 lib/
 ├── main.dart                 # initializeDependencies(), AppLogger.initialize(), runApp
 ├── core/                     # Framework-agnostic primitives
-│   ├── app_exception.dart    # sealed AppException (UnexpectedException, NotFoundException), Entity enum
+│   ├── app_exception.dart    # sealed AppException (UnexpectedException, NotFoundException, InvalidRequestException), Entity enum
 │   └── app_result.dart       # sealed AppResult<T> (AppResultSuccess / AppResultFailed)
 ├── common/                   # Shared infrastructure (barrel: common.dart)
 │   ├── base_use_case.dart    # FutureUseCase<P,R>, StreamUseCase<P,R>, NoParamsStreamUseCase<R>
-│   ├── repository_mixin.dart # Repository<T> + SaveMixin, WatchMixin, GetByIdMixin, WatchByIdMixin, UpdateMixin
+│   ├── repository_mixin.dart # Repository<T> + SaveMixin, WatchMixin, GetByIdMixin, WatchByIdMixin, UpdateMixin, DeleteMixin
 │   ├── app_clock.dart, uid_generator.dart, app_logger.dart (Loggable mixin)
 │   ├── di.dart / di.config.dart / external_module.dart
 │   ├── types.dart            # Shared enums (WeekDay, ScheduleStatus)

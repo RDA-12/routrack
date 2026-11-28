@@ -100,6 +100,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i170.MockGetRoutineByIdUseCase(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i614.UntrackRoutineUseCase>(
+      () => _i982.MockUntrackRoutineUseCase(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i614.TrackRoutineUseCase>(
       () => _i982.MockTrackRoutineUseCase(),
       registerFor: {_test},

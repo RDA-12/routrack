@@ -27,15 +27,23 @@ class TrackableRoutineListTile extends StatelessWidget {
   /// Invoked when this tile is pressed
   final OnRoutineTrackChanged? onChanged;
 
-  Future<bool?> _showConfirmationDialog(BuildContext context) async {
-    if (isTracked) return null;
+  Future<bool?> _showConfirmationDialog(
+    BuildContext context, {
+    required bool isTracking,
+  }) async {
     return await showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Text('Did you finish "${routine.name}"?'),
-          content: const Text(
-            "Lets get it logged so you can see how far you've come",
+          title: Text(
+            isTracking
+                ? 'Did you finish "${routine.name}"?'
+                : 'Undo "${routine.name}"?',
+          ),
+          content: Text(
+            isTracking
+                ? "Lets get it logged so you can see how far you've come"
+                : "This will remove today's log for this routine.",
           ),
           actions: [
             TextButton(
@@ -48,7 +56,7 @@ class TrackableRoutineListTile extends StatelessWidget {
               onPressed: () {
                 Navigator.pop(context, true);
               },
-              child: const Text('Log it'),
+              child: Text(isTracking ? 'Log it' : 'Remove log'),
             ),
           ],
         );
@@ -72,12 +80,16 @@ class TrackableRoutineListTile extends StatelessWidget {
       onChanged: onChanged == null
           ? null
           : (value) async {
-              if (value == null || !value) return;
-              final confirmToTrack =
-                  await _showConfirmationDialog(context) ?? false;
+              if (value == null) return;
+              final confirmed =
+                  await _showConfirmationDialog(
+                    context,
+                    isTracking: value,
+                  ) ??
+                  false;
               if (!context.mounted) return;
-              if (!confirmToTrack) return;
-              onChanged!(context, isTracked: true);
+              if (!confirmed) return;
+              onChanged!(context, isTracked: value);
             },
     );
   }

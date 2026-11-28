@@ -92,6 +92,41 @@ void main() {
           expect(value, isTrue);
         },
       );
+
+      testWidgets(
+        'calls onChanged with isTracked false '
+        'when a tracked routine is pressed and confirmed',
+        (tester) async {
+          TrackableRoutineUI? pressedTrackable;
+          bool? value;
+          final trackedItem = mockTrackableRoutinesUI[1];
+          await pumpWidget(
+            tester,
+            onChanged: (context, trackable, {required isTracked}) {
+              pressedTrackable = trackable;
+              value = isTracked;
+            },
+          );
+
+          final finder = find.ancestor(
+            of: find.text(trackedItem.trackable.routine.name),
+            matching: find.byType(TrackableRoutineListTile),
+          );
+          final widget = tester.widget<TrackableRoutineListTile>(finder);
+          expect(widget.isTracked, isTrue);
+
+          await tester.tap(finder);
+          await tester.pumpAndSettle();
+          final confirmButtonFinder = find.ancestor(
+            of: find.text('Remove log'),
+            matching: find.byType(TextButton),
+          );
+          await tester.tap(confirmButtonFinder);
+
+          expect(pressedTrackable, trackedItem);
+          expect(value, isFalse);
+        },
+      );
     });
   });
 }

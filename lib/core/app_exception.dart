@@ -57,6 +57,9 @@ enum Entity {
 
   /// Schedule
   schedule,
+
+  /// Tracker
+  tracker,
 }
 
 /// Thrown when requedted entity not found in database
@@ -75,4 +78,10 @@ final class NotFoundException extends AppException {
 
   @override
   List<Object?> get props => super.props + [id, entity];
+}
+
+/// Thrown when a request violates domain or business rules
+final class InvalidRequestException extends AppException {
+  /// Creates new [InvalidRequestException]
+  const new({required String message}) : super(message);
 }

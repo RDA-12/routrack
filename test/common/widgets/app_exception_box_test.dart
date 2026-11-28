@@ -41,6 +41,15 @@ void main() {
         expect(actual, expected);
       }
     });
+
+    test('returns correct String for InvalidRequestException', () {
+      const exception = InvalidRequestException(message: 'reason');
+
+      expect(
+        exception.getUserMessage(),
+        'This request is invalid and cannot be processed',
+      );
+    });
   });
 
   group('AppExceptionBox', () {

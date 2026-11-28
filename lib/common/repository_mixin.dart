@@ -37,3 +37,9 @@ mixin UpdateMixin<P, T> on Repository<T> {
   /// Updates existing [T] based on [params]
   Future<AppResult<T>> update(P params);
 }
+
+/// Adds [delete] to the [Repository]
+mixin DeleteMixin<T> on Repository<T> {
+  /// Deletes existing [T] with [id]
+  Future<AppResult<T>> delete(String id);
+}

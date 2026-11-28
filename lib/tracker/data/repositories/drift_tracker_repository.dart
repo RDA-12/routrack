@@ -55,6 +55,46 @@ final class DriftTrackerRepository with Loggable implements TrackerRepository {
   }
 
   @override
+  Future<AppResult<Tracker>> getById(String id) async {
+    try {
+      maybeThrowException(this, Invocation.method(#getById, [id]));
+      final query = _db.select(_db.trackerTable)
+        ..where((tbl) => tbl.id.equals(id));
+      logInfo('starts get tracker by its id');
+      final trackerDB = await query.getSingleOrNull();
+      if (trackerDB == null) {
+        logInfo('tracker not found');
+        return AppResult.failed(NotFoundException(entity: .tracker, id: id));
+      }
+      logInfo('tracker found');
+      return AppResult.success(trackerDB.toDomain());
+    } on Exception catch (e, stackTrace) {
+      logError('failed to get tracker', error: e, stackTrace: stackTrace);
+      return AppResult.failed(UnexpectedException(exception: e));
+    }
+  }
+
+  @override
+  Future<AppResult<Tracker>> delete(String id) async {
+    try {
+      maybeThrowException(this, Invocation.method(#delete, [id]));
+      final query = _db.delete(_db.trackerTable)
+        ..where((tbl) => tbl.id.equals(id));
+      logInfo('starts deleting Tracker');
+      final deleted = await query.goAndReturn();
+      if (deleted.isEmpty) {
+        logInfo('tracker not found');
+        return AppResult.failed(NotFoundException(entity: .tracker, id: id));
+      }
+      logInfo('Tracker deleted');
+      return AppResult.success(deleted.first.toDomain());
+    } on Exception catch (e, stackTrace) {
+      logError('failed to delete Tracker', error: e, stackTrace: stackTrace);
+      return AppResult.failed(UnexpectedException(exception: e));
+    }
+  }
+
+  @override
   Stream<AppResult<List<Tracker>>> watchLatestPerRoutine() {
     final maxDate = _db.trackerTable.date.max();
     final newestTracker = Subquery(

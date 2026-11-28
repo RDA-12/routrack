@@ -40,12 +40,12 @@ final List<TrackableRoutineUI> mockTrackableRoutinesUI = List.generate(
       trackable: TrackableRoutine(
         routine: routine,
         lastTracked: index.isOdd
-            ? null
-            : Tracker(
+            ? Tracker(
                 id: 'tracker-$index',
                 routineId: routine.id,
                 date: DateTime.timestamp(),
-              ),
+              )
+            : null,
       ),
       isTracked: index.isOdd,
     );

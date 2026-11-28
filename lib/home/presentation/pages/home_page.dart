@@ -17,7 +17,14 @@ class HomePage extends StatelessWidget {
     required bool isTracked,
   }) {
     if (!isTracked) {
-      // TODO(RDA12): implement untracked routine
+      final tracker = trackable.trackable.lastTracked;
+      if (tracker == null) return;
+      context.read<RoutineTrackerBloc>().add(
+        RoutineTrackerUntrackRequested(
+          routine: trackable.trackable.routine,
+          tracker: tracker,
+        ),
+      );
     } else {
       context.read<RoutineTrackerBloc>().add(
         RoutineTrackerTrackRequested(
@@ -56,14 +63,25 @@ class HomePage extends StatelessWidget {
                     content =
                         'Congratulations, '
                         '${data.routine.name} has been logged as finish';
-                  case FailedNoticeUI<TrackableRoutine>(:final data):
-                    content =
+                  case DeletedNoticeUI<TrackableRoutine>(:final data):
+                    content = '${data.routine.name} log has been removed';
+                  case FailedNoticeUI<TrackableRoutine>(
+                    :final data,
+                    :final operation,
+                  ):
+                    content = switch (operation) {
+                      .create =>
                         'Unfortunately, '
-                        '${data.routine.name} failed to be logged. '
-                        'Please try again later';
+                            '${data.routine.name} failed to be logged. '
+                            'Please try again later',
+                      .delete =>
+                        'Unfortunately, '
+                            '${data.routine.name} failed to be unlogged. '
+                            'Please try again later',
+                      .update => null,
+                    };
                   case null:
                   case UpdatedNoticeUI<TrackableRoutine>():
-                  case DeletedNoticeUI<TrackableRoutine>():
                     content = null;
                 }
                 if (content == null) return;

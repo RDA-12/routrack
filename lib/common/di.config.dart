@@ -44,6 +44,7 @@ import 'package:routrack/tracker/domain/domain.dart' as _i396;
 import 'package:routrack/tracker/domain/repositories/repositories.dart'
     as _i227;
 import 'package:routrack/tracker/domain/use_cases/track_routine.dart' as _i221;
+import 'package:routrack/tracker/domain/use_cases/untrack_routine.dart' as _i82;
 import 'package:routrack/tracker/domain/use_cases/watch_latest_routine_tracker.dart'
     as _i35;
 import 'package:routrack/tracker/presentation/bloc/routine_tracker_bloc.dart'
@@ -97,6 +98,13 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i82.UntrackRoutineUseCase>(
+      () => _i82.UntrackRoutineUseCase(
+        trackerRepository: gh<_i227.TrackerRepository>(),
+        clock: gh<_i336.AppClock>(),
+      ),
+      registerFor: {_prod},
+    );
     gh.lazySingleton<_i35.WatchLatestRoutineTrackerUseCase>(
       () => _i35.WatchLatestRoutineTrackerUseCase(
         trackerRepository: gh<_i227.TrackerRepository>(),
@@ -137,6 +145,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i1068.RoutineTrackerBloc>(
       () => _i1068.RoutineTrackerBloc(
         trackRoutineUseCase: gh<_i396.TrackRoutineUseCase>(),
+        untrackRoutineUseCase: gh<_i396.UntrackRoutineUseCase>(),
       ),
       registerFor: {_prod},
     );

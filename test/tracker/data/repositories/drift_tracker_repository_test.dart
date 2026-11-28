@@ -96,6 +96,123 @@ void main() {
       });
     });
 
+    group('GetById', () {
+      const trackerId = 'tracker-1';
+      final expectedDate = DateTime.utc(2026, 11, 10);
+
+      setUp(() async {
+        await database
+            .into(database.trackerTable)
+            .insert(
+              TrackerTableCompanion.insert(
+                id: trackerId,
+                routineId: mockRoutine.id,
+                date: expectedDate,
+                createdAt: expectedDate,
+                updatedAt: expectedDate,
+              ),
+            );
+      });
+
+      test('returns success with correct tracker when found', () async {
+        final result = await repository.getById(trackerId);
+
+        expect(
+          result,
+          AppResult.success(
+            Tracker(
+              id: trackerId,
+              routineId: mockRoutine.id,
+              date: expectedDate,
+            ),
+          ),
+        );
+      });
+
+      test('returns failed with NotFoundException '
+          'when tracker is not found', () async {
+        const missingId = 'missing-id';
+        final result = await repository.getById(missingId);
+
+        result.expectFailedWith(
+          NotFoundException(entity: .tracker, id: missingId),
+        );
+      });
+
+      test('returns failed with correct exception '
+          'when unexpected exception occurred', () async {
+        final exception = Exception();
+        whenCalling(Invocation.method(#getById, [trackerId]))
+            .on(repository)
+            .thenThrow(exception);
+
+        final result = await repository.getById(trackerId);
+
+        result.expectFailedWith(UnexpectedException(exception: exception));
+      });
+    });
+
+    group('Delete', () {
+      const trackerId = 'tracker-1';
+      final expectedDate = DateTime.utc(2026, 11, 10);
+
+      setUp(() async {
+        await database
+            .into(database.trackerTable)
+            .insert(
+              TrackerTableCompanion.insert(
+                id: trackerId,
+                routineId: mockRoutine.id,
+                date: expectedDate,
+                createdAt: expectedDate,
+                updatedAt: expectedDate,
+              ),
+            );
+      });
+
+      test('returns success and deletes tracker from database', () async {
+        final result = await repository.delete(trackerId);
+
+        expect(
+          result,
+          AppResult.success(
+            Tracker(
+              id: trackerId,
+              routineId: mockRoutine.id,
+              date: expectedDate,
+            ),
+          ),
+        );
+
+        final query = database.select(database.trackerTable)
+          ..where((tbl) => tbl.id.equals(trackerId));
+        final row = await query.getSingleOrNull();
+        expect(row, isNull);
+      });
+
+      test('returns failed with NotFoundException '
+          'when tracker is not found', () async {
+        const missingId = 'missing-id';
+        final result = await repository.delete(missingId);
+
+        result.expectFailedWith(
+          NotFoundException(entity: .tracker, id: missingId),
+        );
+      });
+
+      test('returns failed with correct exception '
+          'when unexpected exception occurred', () async {
+        final exception = Exception();
+        whenCalling(Invocation.method(#delete, [trackerId]))
+            .on(repository)
+            .thenThrow(exception);
+
+        final result = await repository.delete(trackerId);
+
+        result.expectFailedWith(UnexpectedException(exception: exception));
+      });
+    });
+
     group('WatchLatestPerRoutine', () {
       final expectedDate = DateTime(2026, 11, 10);
 

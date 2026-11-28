@@ -293,6 +293,46 @@ void main() {
       );
 
       testWidgets(
+        'add RoutineTrackerUntrackRequested to RoutineTrackerBloc '
+        'with correct params when tracked tile untrack is confirmed',
+        (tester) async {
+          final trackedItem = mockTrackableRoutinesUI[1];
+          await pumpWidget(tester);
+
+          final listFinder = find.byType(TrackableRoutineList);
+          expect(listFinder, findsOneWidget);
+
+          final tileFinder = find.descendant(
+            of: listFinder,
+            matching: find.ancestor(
+              of: find.text(trackedItem.trackable.routine.name),
+              matching: find.byType(TrackableRoutineListTile),
+            ),
+          );
+          expect(tileFinder, findsOneWidget);
+          await tester.tap(tileFinder);
+          await tester.pumpAndSettle();
+
+          final confirmButtonFinder = find.ancestor(
+            of: find.text('Remove log'),
+            matching: find.byType(TextButton),
+          );
+          expect(confirmButtonFinder, findsOneWidget);
+          await tester.tap(confirmButtonFinder);
+          await tester.pumpAndSettle();
+
+          verify(
+            () => routineTrackerBloc.add(
+              RoutineTrackerUntrackRequested(
+                routine: trackedItem.trackable.routine,
+                tracker: trackedItem.trackable.lastTracked!,
+              ),
+            ),
+          );
+        },
+      );
+
+      testWidgets(
         'shows correct snackbar when RoutineTrackerBloc emits notice',
         (tester) async {
           final controller = StreamController<RoutineTrackerState>.broadcast();
@@ -334,6 +374,54 @@ void main() {
             matching: find.text(
               'Unfortunately, '
               '${mockTrackableRoutine.routine.name} failed to be logged. '
+              'Please try again later',
+            ),
+          );
+          expect(failedMessageFinder, findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'shows correct snackbar when RoutineTrackerBloc emits untrack notice',
+        (tester) async {
+          final controller = StreamController<RoutineTrackerState>.broadcast();
+          whenListen(routineTrackerBloc, controller.stream);
+          await pumpWidget(tester);
+
+          controller.add(
+            RoutineTrackerState(
+              notice: DeletedNoticeUI(data: mockTrackableRoutine),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+
+          final snackBarFinder = find.byType(SnackBar);
+          expect(snackBarFinder, findsOneWidget);
+
+          final successMessageFinder = find.descendant(
+            of: snackBarFinder,
+            matching: find.text(
+              '${mockTrackableRoutine.routine.name} log has been removed',
+            ),
+          );
+          expect(successMessageFinder, findsOneWidget);
+
+          controller.add(
+            RoutineTrackerState(
+              notice: FailedNoticeUI(
+                data: mockTrackableRoutine,
+                operation: .delete,
+                exception: AppException.test(),
+              ),
+            ),
+          );
+          await tester.pump(const Duration(milliseconds: 100));
+
+          final failedMessageFinder = find.descendant(
+            of: snackBarFinder,
+            matching: find.text(
+              'Unfortunately, '
+              '${mockTrackableRoutine.routine.name} failed to be unlogged. '
               'Please try again later',
             ),
           );

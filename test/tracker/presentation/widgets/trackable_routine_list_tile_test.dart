@@ -169,6 +169,121 @@ void main() {
         expect(confirmButtonFinder, findsOneWidget);
         await tester.ensureVisible(confirmButtonFinder);
       });
+
+      testWidgets(
+        'shows untrack confirmation dialog when tracked tile is pressed',
+        (tester) async {
+          await pumpWidget(
+            tester,
+            isTracked: true,
+            onChanged: (context, {required isTracked}) {},
+          );
+
+          final finder = find.ancestor(
+            of: find.text(mockRoutine.name),
+            matching: find.byType(CheckboxListTile),
+          );
+          expect(finder, findsOneWidget);
+          await tester.tap(finder);
+          await tester.pumpAndSettle();
+
+          final dialogFinder = find.byType(AlertDialog);
+          expect(dialogFinder, findsOneWidget);
+
+          final titleFinder = find.descendant(
+            of: dialogFinder,
+            matching: find.text('Undo "${mockRoutine.name}"?'),
+          );
+          expect(titleFinder, findsOneWidget);
+
+          final contentFinder = find.descendant(
+            of: dialogFinder,
+            matching: find.text(
+              "This will remove today's log for this routine.",
+            ),
+          );
+          expect(contentFinder, findsOneWidget);
+
+          final closeButtonFinder = find.descendant(
+            of: dialogFinder,
+            matching: find.ancestor(
+              of: find.text('Cancel'),
+              matching: find.byType(TextButton),
+            ),
+          );
+          expect(closeButtonFinder, findsOneWidget);
+
+          final confirmButtonFinder = find.descendant(
+            of: dialogFinder,
+            matching: find.ancestor(
+              of: find.text('Remove log'),
+              matching: find.byType(TextButton),
+            ),
+          );
+          expect(confirmButtonFinder, findsOneWidget);
+        },
+      );
+
+      testWidgets(
+        'calls onChanged with isTracked false '
+        'when tracked tile is pressed and confirmed',
+        (tester) async {
+          bool? value;
+          await pumpWidget(
+            tester,
+            isTracked: true,
+            onChanged: (context, {required isTracked}) {
+              value = isTracked;
+            },
+          );
+
+          final finder = find.ancestor(
+            of: find.text(mockRoutine.name),
+            matching: find.byType(CheckboxListTile),
+          );
+          await tester.tap(finder);
+          await tester.pumpAndSettle();
+
+          final confirmButtonFinder = find.ancestor(
+            of: find.text('Remove log'),
+            matching: find.byType(TextButton),
+          );
+          await tester.tap(confirmButtonFinder);
+          await tester.pumpAndSettle();
+
+          expect(value, isFalse);
+        },
+      );
+
+      testWidgets(
+        'does not call onChanged when tracked tile is pressed and cancelled',
+        (tester) async {
+          var called = false;
+          await pumpWidget(
+            tester,
+            isTracked: true,
+            onChanged: (context, {required isTracked}) {
+              called = true;
+            },
+          );
+
+          final finder = find.ancestor(
+            of: find.text(mockRoutine.name),
+            matching: find.byType(CheckboxListTile),
+          );
+          await tester.tap(finder);
+          await tester.pumpAndSettle();
+
+          final cancelButtonFinder = find.ancestor(
+            of: find.text('Cancel'),
+            matching: find.byType(TextButton),
+          );
+          await tester.tap(cancelButtonFinder);
+          await tester.pumpAndSettle();
+
+          expect(called, isFalse);
+        },
+      );
     });
   });
 }

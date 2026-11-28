@@ -25,3 +25,21 @@ class RoutineTrackerTrackRequested extends RoutineTrackerEvent {
   @override
   List<Object> get props => [routine, date];
 }
+
+/// Event to untrack [tracker] of [routine]
+class RoutineTrackerUntrackRequested extends RoutineTrackerEvent {
+  /// Creates new [RoutineTrackerUntrackRequested]
+  const new({
+    required this.routine,
+    required this.tracker,
+  });
+
+  /// The routine whose tracker will be removed
+  final Routine routine;
+
+  /// The tracker to be removed
+  final Tracker tracker;
+
+  @override
+  List<Object> get props => [routine, tracker];
+}

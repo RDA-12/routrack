@@ -13,6 +13,8 @@ extension MessageX on AppException {
             'Please, try again later';
       case NotFoundException(:final entity):
         return 'Data for $entity is not found';
+      case InvalidRequestException():
+        return 'This request is invalid and cannot be processed';
     }
   }
 }

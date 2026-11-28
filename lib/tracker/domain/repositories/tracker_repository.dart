@@ -5,7 +5,10 @@ import 'package:routrack/tracker/domain/use_cases/use_cases.dart';
 
 /// Repository to manage [Tracker] data
 abstract interface class TrackerRepository extends Repository<Tracker>
-    with SaveMixin<TrackRoutineParams, Tracker> {
+    with
+        SaveMixin<TrackRoutineParams, Tracker>,
+        GetByIdMixin<Tracker>,
+        DeleteMixin<Tracker> {
   /// Emits list of latest [Tracker] from each routine
   Stream<AppResult<List<Tracker>>> watchLatestPerRoutine();
 }

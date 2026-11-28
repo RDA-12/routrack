@@ -26,4 +26,15 @@ void main() {
       expect(i1, isNot(equals(i4)));
     });
   });
+
+  group('InvalidRequestException', () {
+    test('equals on message', () {
+      const i1 = InvalidRequestException(message: 'reason');
+      const i2 = InvalidRequestException(message: 'reason');
+      const i3 = InvalidRequestException(message: 'other');
+
+      expect(i1, equals(i2));
+      expect(i1, isNot(equals(i3)));
+    });
+  });
 }
