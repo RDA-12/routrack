@@ -1,7 +1,7 @@
 import 'package:routrack/common/common.dart';
 import 'package:routrack/core/core.dart';
 import 'package:routrack/tracker/domain/entities/entities.dart';
-import 'package:routrack/tracker/domain/use_case/use_cases.dart';
+import 'package:routrack/tracker/domain/use_cases/use_cases.dart';
 
 /// Repository to manage [Tracker] data
 abstract interface class TrackerRepository extends Repository<Tracker>

@@ -3,7 +3,6 @@ import 'package:mock_exceptions/mock_exceptions.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:routrack/common/common.dart';
 import 'package:routrack/core/core.dart';
-import 'package:routrack/tracker/data/repositories/drift_tracker_repository.dart';
 import 'package:routrack/tracker/tracker.dart';
 
 import '../../../common/di_mock.dart';

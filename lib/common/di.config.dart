@@ -42,9 +42,9 @@ import 'package:routrack/tracker/data/repositories/drift_tracker_repository.dart
 import 'package:routrack/tracker/domain/domain.dart' as _i396;
 import 'package:routrack/tracker/domain/repositories/repositories.dart'
     as _i227;
-import 'package:routrack/tracker/domain/use_case/track_routine.dart' as _i571;
-import 'package:routrack/tracker/domain/use_case/watch_latest_routine_tracker.dart'
-    as _i762;
+import 'package:routrack/tracker/domain/use_cases/track_routine.dart' as _i221;
+import 'package:routrack/tracker/domain/use_cases/watch_latest_routine_tracker.dart'
+    as _i35;
 import 'package:routrack/tracker/presentation/bloc/routine_tracker_bloc.dart'
     as _i1068;
 import 'package:routrack/tracker/tracker.dart' as _i614;
@@ -96,8 +96,8 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
-    gh.lazySingleton<_i762.WatchLatestRoutineTrackerUseCase>(
-      () => _i762.WatchLatestRoutineTrackerUseCase(
+    gh.lazySingleton<_i35.WatchLatestRoutineTrackerUseCase>(
+      () => _i35.WatchLatestRoutineTrackerUseCase(
         trackerRepository: gh<_i227.TrackerRepository>(),
       ),
       registerFor: {_prod},
@@ -126,19 +126,16 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
-    gh.lazySingleton<_i571.TrackRoutineUseCase>(
-      () => _i571.TrackRoutineUseCase(
+    gh.lazySingleton<_i221.TrackRoutineUseCase>(
+      () => _i221.TrackRoutineUseCase(
         trackerRepository: gh<_i227.TrackerRepository>(),
         getRoutineByIdUseCase: gh<_i617.GetRoutineByIdUseCase>(),
       ),
       registerFor: {_prod},
     );
-    gh.factory<_i797.HomeBloc>(
-      () => _i797.HomeBloc(
-        watchRoutines: gh<_i617.WatchRoutines>(),
-        watchLatestRoutineTrackerUseCase:
-            gh<_i614.WatchLatestRoutineTrackerUseCase>(),
-        clock: gh<_i336.AppClock>(),
+    gh.factory<_i1068.RoutineTrackerBloc>(
+      () => _i1068.RoutineTrackerBloc(
+        trackRoutineUseCase: gh<_i396.TrackRoutineUseCase>(),
       ),
       registerFor: {_prod},
     );
@@ -152,9 +149,12 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i215.RoutinesBloc(watchRoutines: gh<_i547.WatchRoutines>()),
       registerFor: {_prod},
     );
-    gh.factory<_i1068.RoutineTrackerBloc>(
-      () => _i1068.RoutineTrackerBloc(
-        trackRoutineUseCase: gh<_i396.TrackRoutineUseCase>(),
+    gh.factory<_i797.HomeBloc>(
+      () => _i797.HomeBloc(
+        watchRoutines: gh<_i617.WatchRoutines>(),
+        watchLatestRoutineTrackerUseCase:
+            gh<_i614.WatchLatestRoutineTrackerUseCase>(),
+        clock: gh<_i336.AppClock>(),
       ),
       registerFor: {_prod},
     );
