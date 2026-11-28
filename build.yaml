@@ -4,3 +4,7 @@ targets:
       drift_dev:
         options:
           store_date_time_values_as_text: true
+          test_dir: test/common/database/
+          schema_dir: lib/common/database/tables/
+          databases:
+            my_database: lib/common/database/app_database.dart
