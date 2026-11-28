@@ -52,6 +52,10 @@ extension GetItInjectableX on _i174.GetIt {
       () => _i691.MockRoutineTrackerBloc(),
       registerFor: {_test},
     );
+    gh.lazySingleton<_i617.UpdateRoutineUseCase>(
+      () => _i170.MockUpdateRoutineUseCase(),
+      registerFor: {_test},
+    );
     gh.lazySingleton<_i617.RoutineMutationBloc>(
       () => _i477.MockRoutineMutationBloc(),
       registerFor: {_test},

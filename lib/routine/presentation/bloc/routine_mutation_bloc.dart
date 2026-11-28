@@ -1,4 +1,5 @@
 import 'package:bloc/bloc.dart';
+import 'package:bloc_concurrency/bloc_concurrency.dart';
 import 'package:equatable/equatable.dart';
 import 'package:injectable/injectable.dart';
 import 'package:routrack/common/common.dart';
@@ -14,12 +15,19 @@ class RoutineMutationBloc
     extends Bloc<RoutineMutationEvent, RoutineMutationState>
     with Loggable {
   /// Creates new [RoutineMutationBloc]
-  new({required this._createRoutineUseCase})
-    : super(const RoutineMutationState()) {
+  new({
+    required this._createRoutineUseCase,
+    required this._updateRoutineUseCase,
+  }) : super(const RoutineMutationState()) {
     on<RoutineMutationCreationRequested>(_onRoutineMutationCreationRequested);
+    on<RoutineMutationUpdateRequested>(
+      _onRoutineMutationUpdateRequested,
+      transformer: sequential(),
+    );
   }
 
   final CreateRoutineUseCase _createRoutineUseCase;
+  final UpdateRoutineUseCase _updateRoutineUseCase;
 
   Future<void> _onRoutineMutationCreationRequested(
     RoutineMutationCreationRequested event,
@@ -56,6 +64,39 @@ class RoutineMutationBloc
                 ),
               ),
               operation: .create,
+              exception: exception,
+            ),
+          ),
+        );
+    }
+  }
+
+  Future<void> _onRoutineMutationUpdateRequested(
+    RoutineMutationUpdateRequested event,
+    Emitter<RoutineMutationState> emit,
+  ) async {
+    logInfo(
+      'RoutineMutationUpdateRequested event received. Emits loading state',
+    );
+    emit(const RoutineMutationState(isUpdating: true));
+
+    logInfo('delegating routine update to UpdateRoutineUseCase');
+    final result = await _updateRoutineUseCase(event.params);
+    switch (result) {
+      case AppResultSuccess<Routine>(:final data):
+        logInfo('routine updated. Emits Updated notice');
+        emit(
+          RoutineMutationState(
+            notice: UpdatedNoticeUI(before: event.routine, after: data),
+          ),
+        );
+      case AppResultFailed<Routine>(:final exception):
+        logInfo('routine update failed. Emits Failed notice');
+        emit(
+          RoutineMutationState(
+            notice: FailedNoticeUI(
+              data: event.routine,
+              operation: .update,
               exception: exception,
             ),
           ),

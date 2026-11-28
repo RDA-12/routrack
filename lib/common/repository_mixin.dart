@@ -31,3 +31,9 @@ mixin WatchByIdMixin<T> on Repository<T> {
   /// Watch for [T] changes with [id]
   Stream<AppResult<T>> watchById(String id);
 }
+
+/// Adds [update] to the [Repository]
+mixin UpdateMixin<P, T> on Repository<T> {
+  /// Updates existing [T] based on [params]
+  Future<AppResult<T>> update(P params);
+}

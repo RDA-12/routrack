@@ -1,3 +1,4 @@
+import 'package:drift/drift.dart';
 import 'package:routrack/common/common.dart';
 import 'package:routrack/routine/domain/domain.dart';
 
@@ -53,4 +54,28 @@ extension ScheduleRoutineMapper on ScheduleTableData {
       status: status,
     );
   }
+}
+
+/// Mapper to map [UpdateRoutineDBParams] to data specific object
+extension UpdateRoutineMapper on UpdateRoutineDBParams {
+  /// Returns database companion for updating routine table
+  RoutineTableCompanion toRoutineDatabase({required DateTime updatedAt}) =>
+      RoutineTableCompanion(
+        name: Value.absentIfNull(name),
+        updatedAt: Value(updatedAt),
+      );
+
+  /// Returns database companion for inserting new schedule table row
+  ScheduleTableCompanion toScheduleDatabase({
+    required String id,
+    required ScheduleStatus status,
+    required DateTime createdAt,
+  }) => ScheduleTableCompanion.insert(
+    id: id,
+    routineId: this.id,
+    status: status,
+    recurrence: recurrence!,
+    createdAt: createdAt,
+    updatedAt: createdAt,
+  );
 }

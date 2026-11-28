@@ -1,4 +1,6 @@
+import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:routrack/common/common.dart';
 import 'package:routrack/routine/domain/domain.dart';
 import 'package:routrack/routine/presentation/widgets/weekday_selector.dart';
 
@@ -26,6 +28,18 @@ class _RoutineFormState extends State<RoutineForm> {
   final formKey = GlobalKey<FormState>();
   late final TextEditingController nameController;
   late final WeekDaySelectorController weekDayController;
+  late final Listenable _formListenable;
+
+  bool get _hasChanges {
+    final initial = widget.initialRoutine;
+    if (initial == null) return true;
+    final nameChanged = nameController.text.trim() != initial.name;
+    final daysChanged = !const SetEquality<WeekDay>().equals(
+      weekDayController.selected,
+      initial.weekDays,
+    );
+    return nameChanged || daysChanged;
+  }
 
   @override
   void initState() {
@@ -34,6 +48,7 @@ class _RoutineFormState extends State<RoutineForm> {
     weekDayController = WeekDaySelectorController(
       initialSelected: initialWeekDays,
     );
+    _formListenable = Listenable.merge([nameController, weekDayController]);
     super.initState();
   }
 
@@ -80,21 +95,27 @@ class _RoutineFormState extends State<RoutineForm> {
               ),
             ),
           ),
-          FilledButton(
-            onPressed: widget.onRoutineSaved == null
-                ? null
-                : () {
-                    if (!formKey.currentState!.validate()) return;
+          ListenableBuilder(
+            listenable: _formListenable,
+            builder: (context, _) {
+              final canSave = widget.onRoutineSaved != null && _hasChanges;
+              return FilledButton(
+                onPressed: !canSave
+                    ? null
+                    : () {
+                        if (!formKey.currentState!.validate()) return;
 
-                    final name = nameController.text.trim();
-                    widget.onRoutineSaved!(
-                      CreateRoutineParams(
-                        name: name,
-                        days: weekDayController.selected,
-                      ),
-                    );
-                  },
-            child: const Text('Save'),
+                        final name = nameController.text.trim();
+                        widget.onRoutineSaved!(
+                          CreateRoutineParams(
+                            name: name,
+                            days: weekDayController.selected,
+                          ),
+                        );
+                      },
+                child: const Text('Save'),
+              );
+            },
           ),
         ],
       ),

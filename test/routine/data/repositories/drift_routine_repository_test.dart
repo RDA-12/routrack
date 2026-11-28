@@ -343,5 +343,188 @@ void main() {
         );
       });
     });
+
+    group('update', () {
+      const routineId = 'routine-0';
+      const initialScheduleId = 'schedule-0';
+      const initialName = 'routine 0';
+      const initialRecurrence = ['RRULE:FREQ=DAILY;BYDAY=MO,TU'];
+      final initialTime = now.subtract(const Duration(days: 1));
+
+      setUp(() async {
+        await database
+            .into(database.routineTable)
+            .insert(
+              RoutineTableCompanion.insert(
+                id: routineId,
+                name: initialName,
+                createdAt: initialTime,
+                updatedAt: initialTime,
+              ),
+            );
+        await database
+            .into(database.scheduleTable)
+            .insert(
+              ScheduleTableCompanion.insert(
+                id: initialScheduleId,
+                routineId: routineId,
+                recurrence: initialRecurrence,
+                status: .active,
+                createdAt: initialTime,
+                updatedAt: initialTime,
+              ),
+            );
+      });
+
+      test('updates name and keeps active schedule untouched '
+          'when recurrence is null', () async {
+        const updateParams = UpdateRoutineDBParams(
+          id: routineId,
+          name: 'updated routine',
+        );
+
+        final result = await repository.update(updateParams);
+
+        expect(
+          result,
+          AppResult.success(
+            Routine(
+              id: routineId,
+              name: 'updated routine',
+              activeSchedule: RoutineSchedule(
+                id: initialScheduleId,
+                routineId: routineId,
+                recurrence: initialRecurrence,
+                status: .active,
+              ),
+            ),
+          ),
+        );
+
+        final routineRow = await (database.select(
+          database.routineTable,
+        )..where((tbl) => tbl.id.equals(routineId))).getSingle();
+        expect(routineRow.name, 'updated routine');
+        expect(routineRow.createdAt, initialTime);
+        expect(routineRow.updatedAt, now);
+
+        final scheduleRows = await (database.select(
+          database.scheduleTable,
+        )..where((tbl) => tbl.routineId.equals(routineId))).get();
+        expect(scheduleRows, hasLength(1));
+        expect(scheduleRows.first.id, initialScheduleId);
+        expect(scheduleRows.first.status, ScheduleStatus.active);
+        expect(scheduleRows.first.recurrence, initialRecurrence);
+        expect(scheduleRows.first.createdAt, initialTime);
+        expect(scheduleRows.first.updatedAt, initialTime);
+      });
+
+      test('deactivates old schedule and inserts new active schedule '
+          'when recurrence is provided and name is null', () async {
+        const newRecurrence = ['RRULE:FREQ=DAILY;BYDAY=WE,FR'];
+        const updateParams = UpdateRoutineDBParams(
+          id: routineId,
+          recurrence: newRecurrence,
+        );
+
+        final result = await repository.update(updateParams);
+
+        expect(
+          result,
+          AppResult.success(
+            Routine(
+              id: routineId,
+              name: initialName,
+              activeSchedule: RoutineSchedule(
+                id: uid,
+                routineId: routineId,
+                recurrence: newRecurrence,
+                status: .active,
+              ),
+            ),
+          ),
+        );
+
+        final routineRow = await (database.select(
+          database.routineTable,
+        )..where((tbl) => tbl.id.equals(routineId))).getSingle();
+        expect(routineRow.name, initialName);
+        expect(routineRow.updatedAt, now);
+
+        final scheduleRows = await (database.select(
+          database.scheduleTable,
+        )..where((tbl) => tbl.routineId.equals(routineId))).get();
+        expect(scheduleRows, hasLength(2));
+
+        final oldSchedule = scheduleRows.firstWhere(
+          (row) => row.id == initialScheduleId,
+        );
+        expect(oldSchedule.status, ScheduleStatus.inactive);
+        expect(oldSchedule.updatedAt, now);
+
+        final newSchedule = scheduleRows.firstWhere((row) => row.id == uid);
+        expect(newSchedule.status, ScheduleStatus.active);
+        expect(newSchedule.recurrence, newRecurrence);
+        expect(newSchedule.createdAt, now);
+        expect(newSchedule.updatedAt, now);
+      });
+
+      test('updates both name and schedule when both are provided', () async {
+        const newRecurrence = ['RRULE:FREQ=DAILY;BYDAY=SA,SU'];
+        const updateParams = UpdateRoutineDBParams(
+          id: routineId,
+          name: 'weekend routine',
+          recurrence: newRecurrence,
+        );
+
+        final result = await repository.update(updateParams);
+
+        expect(
+          result,
+          AppResult.success(
+            Routine(
+              id: routineId,
+              name: 'weekend routine',
+              activeSchedule: RoutineSchedule(
+                id: uid,
+                routineId: routineId,
+                recurrence: newRecurrence,
+                status: .active,
+              ),
+            ),
+          ),
+        );
+      });
+
+      test('returns failed with NotFoundException '
+          'when routine does not exist', () async {
+        const updateParams = UpdateRoutineDBParams(
+          id: 'not-exists',
+          name: 'updated routine',
+        );
+
+        final result = await repository.update(updateParams);
+
+        result.expectFailedWith(
+          NotFoundException(entity: .routine, id: 'not-exists'),
+        );
+      });
+
+      test('returns failed with correct exception '
+          'when unexpected exception occurred', () async {
+        const updateParams = UpdateRoutineDBParams(
+          id: routineId,
+          name: 'updated routine',
+        );
+        final e = Exception();
+        whenCalling(Invocation.method(#update, [updateParams]))
+            .on(repository)
+            .thenThrow(e);
+
+        final result = await repository.update(updateParams);
+
+        result.expectFailedWith(UnexpectedException(exception: e));
+      });
+    });
   });
 }

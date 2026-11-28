@@ -27,6 +27,7 @@ import 'package:routrack/routine/domain/repositories/repositories.dart'
 import 'package:routrack/routine/domain/use_cases/create_routine.dart' as _i844;
 import 'package:routrack/routine/domain/use_cases/get_routine_by_id.dart'
     as _i961;
+import 'package:routrack/routine/domain/use_cases/update_routine.dart' as _i32;
 import 'package:routrack/routine/domain/use_cases/watch_routine_by_id.dart'
     as _i876;
 import 'package:routrack/routine/domain/use_cases/watch_routines.dart'
@@ -139,6 +140,13 @@ extension GetItInjectableX on _i174.GetIt {
       ),
       registerFor: {_prod},
     );
+    gh.lazySingleton<_i32.UpdateRoutineUseCase>(
+      () => _i32.UpdateRoutineUseCase(
+        routineRepository: gh<_i541.RoutineRepository>(),
+        getRoutineByIdUseCase: gh<_i961.GetRoutineByIdUseCase>(),
+      ),
+      registerFor: {_prod},
+    );
     gh.factory<_i862.SingleRoutineBloc>(
       () => _i862.SingleRoutineBloc(
         watchRoutineByIdUseCase: gh<_i617.WatchRoutineByIdUseCase>(),
@@ -161,6 +169,7 @@ extension GetItInjectableX on _i174.GetIt {
     gh.factory<_i142.RoutineMutationBloc>(
       () => _i142.RoutineMutationBloc(
         createRoutineUseCase: gh<_i547.CreateRoutineUseCase>(),
+        updateRoutineUseCase: gh<_i547.UpdateRoutineUseCase>(),
       ),
       registerFor: {_prod},
     );

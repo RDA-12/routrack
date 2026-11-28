@@ -49,6 +49,7 @@ void main() {
             ),
             'text',
           );
+          await tester.pump();
           await tester.tap(
             find.descendant(
               of: find.byType(RoutineForm),

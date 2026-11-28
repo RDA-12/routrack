@@ -17,10 +17,33 @@ final class CreateRoutineDBParams extends Equatable {
   List<Object?> get props => [name, recurrence];
 }
 
+/// Params for DB to update [Routine]
+final class UpdateRoutineDBParams extends Equatable {
+  /// Creates new [UpdateRoutineDBParams]
+  const new({
+    required this.id,
+    this.name,
+    this.recurrence,
+  });
+
+  /// ID of the routine to update
+  final String id;
+
+  /// Updated name of the routine, or null if unchanged
+  final String? name;
+
+  /// Updated list of RRULE for the routine schedule, or null if unchanged
+  final List<String>? recurrence;
+
+  @override
+  List<Object?> get props => [id, name, recurrence];
+}
+
 /// Repository to manage [Routine] data
 abstract interface class RoutineRepository extends Repository<Routine>
     with
         SaveMixin<CreateRoutineDBParams, Routine>,
         WatchMixin<Routine>,
         GetByIdMixin<Routine>,
-        WatchByIdMixin<Routine>;
+        WatchByIdMixin<Routine>,
+        UpdateMixin<UpdateRoutineDBParams, Routine>;

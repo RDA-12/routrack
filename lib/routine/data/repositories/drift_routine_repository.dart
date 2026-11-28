@@ -184,4 +184,71 @@ final class DriftRoutineRepository with Loggable implements RoutineRepository {
           );
         });
   }
+
+  @override
+  Future<AppResult<Routine>> update(UpdateRoutineDBParams params) async {
+    try {
+      maybeThrowException(this, Invocation.method(#update, [params]));
+      final now = _clock.getCurrentDateTime();
+      logInfo('starts transaction to update Routine');
+      final updated = await _db.transaction(() async {
+        final query =
+            _db.select(_db.routineTable).join([
+              leftOuterJoin(
+                _db.scheduleTable,
+                _db.routineTable.id.equalsExp(_db.scheduleTable.routineId),
+              ),
+            ])..where(
+              _db.routineTable.id.equals(params.id) &
+                  _db.scheduleTable.status.equalsValue(.active),
+            );
+        final existing = await query.getSingleOrNull();
+        if (existing == null) return null;
+
+        var routineDB = existing.readTable(_db.routineTable);
+        var scheduleDB = existing.readTable(_db.scheduleTable);
+
+        if (params.name != null || params.recurrence != null) {
+          final updatedRoutines =
+              await (_db.update(_db.routineTable)
+                    ..where((tbl) => tbl.id.equals(params.id)))
+                  .writeReturning(params.toRoutineDatabase(updatedAt: now));
+          routineDB = updatedRoutines.first;
+        }
+
+        if (params.recurrence != null) {
+          await (_db.update(
+            _db.scheduleTable,
+          )..where((tbl) => tbl.id.equals(scheduleDB.id))).write(
+            ScheduleTableCompanion(
+              status: const Value(.inactive),
+              updatedAt: Value(now),
+            ),
+          );
+          scheduleDB = await _db
+              .into(_db.scheduleTable)
+              .insertReturning(
+                params.toScheduleDatabase(
+                  id: _uidGenerator.generateUid(),
+                  status: .active,
+                  createdAt: now,
+                ),
+              );
+        }
+
+        return routineDB.toDomain(activeSchedule: scheduleDB.toDomain());
+      });
+      if (updated == null) {
+        logInfo('routine not found');
+        return AppResult.failed(
+          NotFoundException(entity: .routine, id: params.id),
+        );
+      }
+      logInfo('routine updated');
+      return AppResult.success(updated);
+    } on Exception catch (e, stackTrace) {
+      logError('failed to update routine', error: e, stackTrace: stackTrace);
+      return AppResult.failed(UnexpectedException(exception: e));
+    }
+  }
 }

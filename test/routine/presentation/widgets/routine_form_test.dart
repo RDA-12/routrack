@@ -137,6 +137,26 @@ void main() {
           }
         },
       );
+
+      testWidgets(
+        'disables save button initially when initialRoutine is provided',
+        (tester) async {
+          await pumpWidget(
+            tester,
+            initialRoutine: mockRoutine,
+            onRoutineSaved: (_) {},
+          );
+
+          final saveButton = tester.widget<FilledButton>(
+            find.ancestor(
+              of: find.text('Save'),
+              matching: find.byType(FilledButton),
+            ),
+          );
+
+          expect(saveButton.onPressed, isNull);
+        },
+      );
     });
 
     group('Interactions', () {
@@ -158,6 +178,106 @@ void main() {
           expect(
             params,
             const CreateRoutineParams(name: 'name', days: {.mon, .fri}),
+          );
+        },
+      );
+
+      testWidgets(
+        'enables save button when name changes and disables when reverted',
+        (tester) async {
+          await pumpWidget(
+            tester,
+            initialRoutine: mockRoutine,
+            onRoutineSaved: (_) {},
+          );
+
+          final saveButtonFinder = find.ancestor(
+            of: find.text('Save'),
+            matching: find.byType(FilledButton),
+          );
+
+          await enterName('updated-name', tester: tester);
+          await tester.pump();
+          expect(
+            tester.widget<FilledButton>(saveButtonFinder).onPressed,
+            isNotNull,
+          );
+
+          await enterName(mockRoutine.name, tester: tester);
+          await tester.pump();
+          expect(
+            tester.widget<FilledButton>(saveButtonFinder).onPressed,
+            isNull,
+          );
+        },
+      );
+
+      testWidgets(
+        'enables save button when repeating days change '
+        'and disables when reverted',
+        (tester) async {
+          await pumpWidget(
+            tester,
+            initialRoutine: mockRoutine,
+            onRoutineSaved: (_) {},
+          );
+
+          final saveButtonFinder = find.ancestor(
+            of: find.text('Save'),
+            matching: find.byType(FilledButton),
+          );
+
+          await selectDays({.wed}, tester: tester);
+          await tester.pump();
+          expect(
+            tester.widget<FilledButton>(saveButtonFinder).onPressed,
+            isNotNull,
+          );
+
+          await selectDays({.wed}, tester: tester);
+          await tester.pump();
+          expect(
+            tester.widget<FilledButton>(saveButtonFinder).onPressed,
+            isNull,
+          );
+        },
+      );
+
+      testWidgets(
+        'disables save button again when initialRoutine updates to match',
+        (tester) async {
+          await pumpWidget(
+            tester,
+            initialRoutine: mockRoutine,
+            onRoutineSaved: (_) {},
+          );
+
+          final saveButtonFinder = find.ancestor(
+            of: find.text('Save'),
+            matching: find.byType(FilledButton),
+          );
+
+          await enterName('updated-name', tester: tester);
+          await tester.pump();
+          expect(
+            tester.widget<FilledButton>(saveButtonFinder).onPressed,
+            isNotNull,
+          );
+
+          final updatedRoutine = Routine(
+            id: mockRoutine.id,
+            name: 'updated-name',
+            activeSchedule: mockRoutine.activeSchedule,
+          );
+          await pumpWidget(
+            tester,
+            initialRoutine: updatedRoutine,
+            onRoutineSaved: (_) {},
+          );
+
+          expect(
+            tester.widget<FilledButton>(saveButtonFinder).onPressed,
+            isNull,
           );
         },
       );
